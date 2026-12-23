@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My haircut guide</title>
+<meta name="claude:search" content="A phone guide for cutting your own hair, one step per screen. Pick a low, medium or high taper, drag a before and after slider, then follow eight steps: each shows a photo with the stop line and arrows, a huge guard number, one short sentence and a big Next button, then a picture to check against. Bold color, photo-led. Also a self-haircut walkthrough, taper fade cheat sheet or barber guide with a poster to save.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#17120c,#fff4dc);--paper:light-dark(#fff,#1d1813);--dark:#17120c;--soft:light-dark(#5c5243,#cbbfa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{--bright:#ffd42e;--field:light-dark(#ffd42e,#594400);--line:#ffe100}
+body[data-h=low]{--bright:#7fe08d;--field:light-dark(#7fe08d,#174f2d);--line:#62ff7c}
+body[data-h=high]{--bright:#ff7d70;--field:light-dark(#ff7d70,#742122);--line:#ff4a45}
+*{box-sizing:border-box;min-width:0}
+html{font-size:10px;-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* 1rem is 10 real pixels, see the script below */
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:500 1.7rem/1.35 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,p{margin:0}
+:focus-visible{outline:.3rem solid var(--ink);outline-offset:-.3rem}
+
+#app{height:100%;min-height:56rem;display:grid;grid-template:auto minmax(20rem,1fr) auto auto/minmax(0,1fr)}
+#bar{display:flex;align-items:center;gap:.4rem;min-height:5.2rem;padding:.4rem 1.4rem .4rem .4rem}
+#back,#where{height:4.4rem;border-radius:1rem}
+#back{width:4.4rem;flex:none;display:grid;place-items:center}#back svg{width:2.6rem;height:2.6rem}
+#where{flex:1;display:grid;gap:.5rem;align-content:center;padding:0 1rem 0 .4rem;text-align:start}
+#where b{font-weight:700;font-size:1.5rem;line-height:1}
+#now{display:flex;align-items:center;justify-content:space-between;height:2.2rem;white-space:nowrap}
+#now em{padding:.35rem .8rem;border-radius:.6rem;background:var(--ink);color:var(--field);font-style:normal;font-weight:800;font-size:1.5rem;line-height:1}
+#prog{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem}
+#prog i{height:.6rem;border-radius:.3rem;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+#prog i.on{background:var(--ink)}
+#prog i.half{background:linear-gradient(90deg,var(--ink) 50%,color-mix(in srgb,var(--ink) 22%,transparent) 50%)}
+#chip{flex:none;font-weight:700;font-size:1.5rem}
+#bar h1{padding:.2rem 0 .2rem 1.2rem;font-size:clamp(3rem,8.6vw,3.8rem);font-weight:850;font-stretch:112%;line-height:1.05;letter-spacing:-.025em}
+
+/* photos */
+#stage{position:relative;background:#a9a395;overflow:hidden}
+#pager{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#pager::-webkit-scrollbar{display:none}
+figure{position:relative;flex:0 0 100%;height:100%;margin:0;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+.photo{display:block;width:100%;height:100%;--s:1}
+.photo path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.photo .zone{fill:var(--line);fill-opacity:.2}.photo .soft{fill-opacity:.13;stroke:var(--line);stroke-width:calc(2.5px*var(--s))}
+.photo .l{stroke:var(--line);stroke-width:calc(5px*var(--s))}
+.photo .l-edge{stroke:#17120c;stroke-opacity:.62;stroke-width:calc(9px*var(--s))}
+.photo .thin{stroke-width:calc(3px*var(--s))}.photo .l-edge.thin{stroke-width:calc(6px*var(--s))}
+.photo .was{stroke:#fff;stroke-opacity:.8;stroke-width:calc(2.5px*var(--s));stroke-dasharray:calc(1px*var(--s)) calc(7px*var(--s))}
+.photo .a{stroke:#fff;stroke-width:calc(5px*var(--s));marker-end:url(#tip)}
+.photo .a-edge{stroke:#17120c;stroke-opacity:.6;stroke-width:calc(9px*var(--s));marker-end:url(#tip-edge)}
+.photo .a-run{stroke:var(--line);stroke-width:calc(5px*var(--s));stroke-dasharray:.2 3;stroke-dashoffset:.24;animation:run 1.9s cubic-bezier(.4,0,.5,1) infinite}
+@keyframes run{0%{stroke-dashoffset:.24}65%,100%{stroke-dashoffset:-1.1}}
+.tag{position:absolute;left:0;top:0;padding:.5rem .9rem;border-radius:.7rem;background:var(--line);color:#17120c;font-weight:750;font-size:1.4rem;line-height:1.18;white-space:pre;pointer-events:none}
+.tag.big{padding:.3rem .7rem;font-size:1.6rem;font-weight:850}
+.where{position:absolute;left:1rem;top:1rem;padding:.5rem 1rem;border-radius:.7rem;background:#17120ccc;color:#fff;font-weight:700;font-size:1.5rem;line-height:1.15}
+.where.r{left:auto;right:1rem}
+
+/* the small pictures: tap one to make it the big one */
+#tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem;padding-top:.3rem;height:clamp(8.4rem,15.5vh,13.2rem)}
+.tile{position:relative;display:block;height:100%;overflow:hidden;background:#a9a395}
+.tile .photo .l{stroke-width:calc(3.5px*var(--s))}.tile .photo .l-edge{stroke-width:calc(6px*var(--s))}
+.tile b{position:absolute;left:0;bottom:0;padding:.4rem .9rem .5rem;background:#17120cd9;color:#fff;font-size:1.4rem;font-weight:700;line-height:1.1;border-radius:0 .7rem 0 0}
+.tile[data-v=left] b{left:auto;right:0;border-radius:.7rem 0 0} /* the neck line is on the other side */
+.tile[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:.4rem solid var(--ink)}
+.tile[aria-pressed=true] b{background:var(--ink);color:var(--field)}
+#app[data-kind=pick] #tiles{height:clamp(10.4rem,19vh,16rem)}
+#app[data-kind=pick] .tile b{right:0;padding:.7rem 1rem;border-radius:0;font-size:1.8rem;font-weight:800;text-align:start;background:var(--c);color:#17120c}
+#app[data-kind=pick] .tile[aria-pressed=true] b::after{content:"";float:right;width:.7rem;height:1.3rem;margin:0 .3rem 0 0;border:solid #17120c;border-width:0 .35rem .35rem 0;transform:rotate(42deg)}
+
+/* words and buttons */
+#panel{display:flex;flex-direction:column}
+#words{flex:1;min-height:11.2rem;padding:1.4rem 1.6rem;display:flex;align-items:center;gap:1.6rem}
+.big{flex:none;font-size:clamp(8.4rem,25vw,11.6rem);font-weight:900;font-stretch:108%;line-height:.76;letter-spacing:-.05em}
+.big sup{font-size:.52em;line-height:0;vertical-align:.52em;margin-right:.03em}
+.big.word{font-size:clamp(4.4rem,13.4vw,6rem);font-stretch:104%;line-height:.86;letter-spacing:-.04em}
+#words.tall{flex-direction:column;align-items:stretch;justify-content:center;gap:1rem}
+.head{display:flex;align-items:center;justify-content:space-between;gap:1.4rem}.head small{font-size:1.5rem;font-weight:600;line-height:1.2;max-width:8.6em}
+.say{font-size:clamp(1.8rem,4.9vw,2.1rem);font-weight:650;line-height:1.24;text-wrap:pretty}
+.say small,.sub{display:block;margin-top:.5rem;font-size:1.5rem;font-weight:500;line-height:1.3;color:var(--ink)}
+.mix{flex:none;display:grid;grid-template-columns:auto auto;gap:.2rem 1rem;align-items:baseline;font-size:1.6rem;font-weight:600}
+.mix b{font-size:3.1rem;font-weight:900;font-stretch:104%;line-height:1;letter-spacing:-.04em}
+#app[data-kind=check] #panel{background:var(--paper)}
+#app[data-kind=check] #words{display:block;align-self:stretch}#words.mixed{gap:2.2rem}
+.ok{font-size:clamp(2.7rem,7.6vw,3.4rem);font-weight:850;font-stretch:108%;line-height:1.06;letter-spacing:-.025em;text-wrap:balance}
+#go{display:flex;min-height:7.2rem}
+.next{flex:1;min-height:7.2rem;padding:0 2rem;background:var(--ink);color:var(--field);font-size:2.5rem;font-weight:850;font-stretch:108%;letter-spacing:-.01em}
+#app[data-kind=check] .next,:root[data-theme=dark] .next{background:var(--bright);color:#17120c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .next{background:var(--bright);color:#17120c}}
+.also{flex:0 0 auto;min-height:7.2rem;padding:0 2rem;font-weight:750;font-size:1.8rem;background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.next:focus-visible,.also:focus-visible{outline-color:var(--field);outline-offset:-.7rem}
+
+/* before and after */
+#slide{position:relative;height:100%;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#slide .photo{position:absolute;inset:0}
+#slide .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--at,50%))}
+#slide .knob{position:absolute;top:0;bottom:0;left:var(--at,50%);width:.4rem;margin-left:-.2rem;background:#fff;box-shadow:0 0 0 .1rem #17120c55;pointer-events:none}
+#slide .knob::after{content:"";position:absolute;left:50%;top:62%;width:5.2rem;height:5.2rem;margin:-2.6rem;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52' fill='none' stroke='%2317120c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 17l-9 9 9 9M32 17l9 9-9 9'/%3E%3C/svg%3E") center/5.2rem;box-shadow:0 .1rem .6rem #0006}
+#slide input{position:absolute;inset:auto 0 0;width:100%;height:4.4rem;margin:0;opacity:0;pointer-events:none}
+#slide input:focus-visible~.knob::after{outline:.4rem solid var(--line)}
+
+#film{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:-1}   /* keeps the screen on, see the end of the page */
+
+/* poster */
+#app[data-kind=poster] #stage{overflow-y:auto;background:var(--paper)}
+#app[data-kind=poster] img{display:block;width:100%;height:auto}
+#app[data-kind=poster] #tiles{display:none}
+
+/* the lock screen, only on my public site */
+#app[data-kind=locked]{display:block}#app[data-kind=locked] :is(#stage,#tiles,#go){display:none}
+#lock{display:grid;gap:1.2rem;width:100%;max-width:46rem;margin:0 auto}
+#lock label{font-size:2.6rem;font-weight:850;font-stretch:108%;line-height:1.1;letter-spacing:-.025em}
+#lock input{width:100%;height:5.6rem;padding:0 1.4rem;border:.25rem solid var(--ink);border-radius:1rem;background:var(--paper);color:var(--ink);font:650 2rem/1 Archivo,system-ui,sans-serif}
+#lock .next{min-height:6rem;border-radius:1rem}#lock .next:disabled{opacity:.6}#lock p{font-size:1.7rem;font-weight:600;line-height:1.35}
+
+/* list of steps */
+dialog{width:min(100%,52rem);max-width:none;max-height:min(88%,72rem);margin:auto auto 0;padding:0;border:0;border-radius:1.8rem 1.8rem 0 0;background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#17120c99}
+dialog button{display:flex;align-items:center;gap:1.4rem;width:100%;min-height:5.2rem;padding:.4rem 1.8rem;text-align:start;font-weight:600}
+dialog button b{flex:0 0 10.8rem;font-size:2.3rem;font-weight:900;letter-spacing:-.03em;line-height:1}
+dialog button[aria-current]{background:var(--field)}
+dialog hr{margin:.4rem 0;border:0;border-top:.1rem solid color-mix(in srgb,var(--ink) 18%,transparent)}
+
+/* .side, .flat, .tight, .short and .slim are set by the script below, from the phone's real size
+   side = wider than tall: the photo on one side, the words and buttons on the other. slim = no room for everything in the top bar */
+:where(.side){
+  #app{min-height:30rem;grid-template:auto minmax(0,1fr) auto/minmax(0,1.45fr) minmax(26rem,1fr)}
+  #bar{grid-area:1/2}#stage{grid-area:1/1/3/2}#tiles{grid-area:3/1}#panel{grid-area:2/2/4/3}
+  #tiles,#app[data-kind=pick] #tiles{height:clamp(7.2rem,24vh,21rem)}
+  #words{flex-direction:column;align-items:flex-start;justify-content:center;gap:2.2rem;padding:2.4rem;overflow:auto}
+  #app[data-kind=check] #words{display:flex;align-self:auto;gap:.8rem}
+  .head{flex-wrap:wrap;gap:.6rem 1.4rem}.head small{max-width:none}
+  #bar h1{font-size:3.4rem}.big{font-size:13.2rem}.big.word{font-size:clamp(3.8rem,5.8vw,6.2rem)}.say{font-size:2.2rem}
+}
+:where(.flat){
+  #bar{min-height:4.6rem;padding-block:0}#bar h1{font-size:2.5rem}
+  #words{min-height:0;gap:.8rem;padding:.6rem 1.6rem}.big{font-size:9.2rem}.say{font-size:1.8rem}.ok{font-size:2.6rem}.mix b{font-size:2.6rem}
+  #go,.next,.also{min-height:5.6rem}.next{font-size:2.2rem}
+  #app[data-kind=pick] .tile b{padding:.4rem .8rem;font-size:1.6rem}
+}
+:where(.tight){.tag.big{padding:.2rem .5rem;font-size:1.4rem}}
+:where(.slim){#now em{padding-inline:.5rem;font-size:1.3rem}#bar:has(em) #chip{display:none}}
+:where(.short){#words{min-height:9.2rem;padding-block:1rem}#go,.next,.also{min-height:6rem}.big{font-size:8rem}}
+@media(prefers-reduced-motion:reduce){.photo .a-run{display:none}}
+</style>
+<script>
+/* Inside my Care Guides page, that page keeps the Back button, light or dark, and full screen. Anywhere else host is null. */
+const host = (() => { try { return parent !== window && parent.guideHost || null; } catch { return null; } })();
+if (host && host.theme) document.documentElement.dataset.theme = host.theme;
+/* Chrome's "Desktop site" switch lays a phone page out 980 wide and shrinks it to fit, so everything would come out tiny.
+   Every size here is in rem, so this one number makes up for it. k is 1 everywhere else. */
+{
+  const root = document.documentElement, set = () => {
+    const turned = screen.orientation ? screen.orientation.type.startsWith('landscape') : innerWidth > innerHeight;
+    const own = turned ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height), wide = innerWidth / own;
+    const k = navigator.maxTouchPoints > 0 && wide > 1.1 ? wide : 1, w = innerWidth / k, h = innerHeight / k, side = w >= 560 && w > h;
+    root.style.fontSize = 10 * k + 'px';
+    const flat = side && h <= 500, short = !side && h <= 640, slim = (side ? Math.max(260, w / 2.45) : w) < 335, is = { side, flat, short, slim, tight: w < 375 || flat || short };
+    for (const c in is) root.classList.toggle(c, is[c]);
+  };
+  set(); addEventListener('resize', set);
+}
+</script>
+</head>
+<body data-h="medium">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="3.2" refY="5" markerWidth="3.3" markerHeight="3.3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+  <marker id="tip-edge" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="2.75" markerHeight="2.75" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17120c" fill-opacity=".7"/></marker>
+</defs></svg>
+
+<main id="app" data-kind="pick">
+  <header id="bar"></header>
+  <div id="stage"></div>
+  <div id="tiles" role="group"></div>
+  <section id="panel"><div id="words"></div><div id="go"></div></section>
+</main>
+
+<dialog id="list" aria-label="All steps"></dialog>
+
+<script src="lines.js"></script>
+<script src="vault.js"></script>
+<script src="guide.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), app = $('app'), bar = $('bar'), stage = $('stage'), tiles = $('tiles'), words = $('words'), go = $('go'), list = $('list');
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('haircut.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('haircut.' + k, JSON.stringify(v)); } catch {} } };
+
+// Every screen in order. A step has two: do it, then check it.
+const ORDER = ['pick', 'look', ...STEPS.flatMap((_, i) => ['step-' + (i + 1), 'check-' + (i + 1)]), 'done'];
+const known = n => ORDER.includes(n) || n === 'poster';
+const HOURS_TO_RESUME = 6;
+
+let height = HEIGHTS[store.get('height')] ? store.get('height') : 'medium';
+let screen = 'pick', posterFrom = 'look', trail = [];
+
+/* moving between screens */
+function show(name, back) {
+  if (name === screen && !back) return;
+  if (host) { if (name === 'poster') posterFrom = screen; host.go(name, back); return; }
+  if (back && trail.at(-1) === name) { history.back(); return; }
+  if (name === 'poster') posterFrom = screen;
+  if (!back) trail.push(screen);
+  const h = '#' + name;
+  if (back) { trail = []; location.replace(h); } else location.hash = h;
+}
+const after = n => ORDER[ORDER.indexOf(n) + 1], before = n => n === 'poster' ? posterFrom : ORDER[ORDER.indexOf(n) - 1];
+addEventListener('hashchange', () => {
+  const n = location.hash.slice(1), to = known(n) ? n : 'pick';
+  if (trail.at(-1) === to) trail.pop();
+  screen = to; draw();
+});
+
+/* pieces */
+const big = t => t[0] === '#' ? `<span class="big"><sup>#</sup>${esc(t.slice(1))}</span>` : `<span class="big word">${esc(t)}</span>`;
+const pics = (views, one) => `<div id="pager" tabindex="-1">${views.map(v => `<figure data-v="${v}">${one(v)}</figure>`).join('')}</div>`;
+const tileRow = (views, one) => views.map((v, i) => `<button class="tile" data-v="${v}" aria-pressed="${!i}" aria-label="Show ${VIEWS[v].toLowerCase()}">${one(v)}<b>${VIEWS[v]}</b></button>`).join('');
+const linesOnly = d => ({ svg: d.svg.replace(/<path class="(a|a-edge|a-run|was)"[^>]*>/g, ''), tags: [] });
+
+function topBar(title) {
+  const locked = app.dataset.kind === 'locked', first = locked || screen === 'pick', m = !locked && screen.match(/^(step|check)-(\d)/), n = m ? +m[2] : 0, lever = m && m[1] === 'step' ? STEPS[n - 1].lever : '';
+  const back = first && !host ? '' : `<button id="back" aria-label="Back"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 5l-8 8 8 8"/></svg></button>`;
+  bar.innerHTML = back + (m
+    ? `<button id="where" aria-label="Step ${n} of 8. ${lever ? lever + '. ' : ''}Show all steps."><span id="now"><b>Step ${n} of 8</b>${lever ? `<em>${lever}</em>` : ''}</span><span id="prog" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i + 1 < n || (i + 1 === n && m[1] === 'check') ? 'on' : i + 1 === n ? 'half' : ''}"></i>`).join('')}</span></button><span id="chip">${HEIGHTS[height].name}</span>`
+    : `<h1${back ? ' style="padding-left:.2rem"' : ''}>${title}</h1>`);
+  if ($('back')) $('back').onclick = () => first ? host.back() : show(before(screen), true);
+  if ($('where')) $('where').onclick = openList;
+}
+function buttons(...b) {
+  go.innerHTML = b.map(([t, , also]) => `<button class="${also ? 'also' : 'next'}">${esc(t)}</button>`).join('');
+  [...go.children].forEach((el, i) => el.onclick = b[i][1]);
+}
+
+/* screens */
+function draw() {
+  if (window.vault && !vault.open) return drawLocked();
+  const m = screen.match(/^(step|check)-(\d)/), kind = m ? (m[1] === 'step' ? 'do' : 'check') : screen;
+  app.dataset.kind = kind; document.body.dataset.h = height; stage.scrollTop = 0; words.className = '';
+  ({ pick: drawPick, look: drawLook, done: drawLook, poster: drawPoster, do: () => drawStep(+m[2]), check: () => drawCheck(+m[2]) })[kind]();
+  if (m) { store.set('at', { screen, time: Date.now() }); stayAwake(); } else { if (screen === 'done' || screen === 'pick') store.set('at', null); letSleep(); }
+  fitAll(); preload();
+  if (host) host.tone(...[document.body, go.lastElementChild].map(e => getComputedStyle(e).backgroundColor));
+}
+
+/* On my public site the photos are locked. The right words open them, once on each phone. */
+function drawLocked() {
+  app.dataset.kind = 'locked'; document.body.dataset.h = height; words.className = ''; stage.innerHTML = tiles.innerHTML = go.innerHTML = '';
+  topBar('Locked');
+  words.innerHTML = `<form id="lock"><label for="code">Enter your four words</label><input id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="next">Unlock</button><p role="status">These photos are private. Once you unlock them, this phone remembers.</p></form>`;
+  const code = $('code'), b = words.querySelector('.next'), say = words.querySelector('p');
+  $('lock').onsubmit = async e => {
+    e.preventDefault(); if (b.disabled) return; b.disabled = true; b.textContent = 'Checking';
+    if (await vault.unlock(code.value)) { code.blur(); draw(); if (host) host.full(); return; }
+    b.disabled = false; b.textContent = 'Unlock'; say.textContent = "That's not it. Check the four words and try again."; code.select();
+  };
+  if (host) host.tone(...[document.body, document.body].map(e => getComputedStyle(e).backgroundColor));
+}
+
+function drawPick() {
+  topBar('Pick a taper');
+  const file = h => picture('left', 8, h), C = { low: '#7fe08d', medium: '#ffd42e', high: '#ff7d70' };
+  stage.innerHTML = `<figure>${photo('left', file(height), HEIGHTS[height].name + ' taper, finished, left side', 'full')}</figure>`;
+  tiles.setAttribute('aria-label', 'Taper height');
+  tiles.innerHTML = Object.keys(HEIGHTS).map(h => `<button class="tile" id="pick-${h}" data-h="${h}" style="--c:${C[h]}" aria-pressed="${h === height}">${photo('left', file(h), HEIGHTS[h].name + ' taper', 'near')}<b>${HEIGHTS[h].name}</b></button>`).join('');
+  for (const t of tiles.children) t.onclick = () => { height = t.dataset.h; store.set('height', height); const id = t.id; draw(); $(id).focus({ preventScroll: true }); };
+  const start = { low: 'at the temple corner', medium: 'just below the top corner of your hairline', high: 'at the top corner of your hairline' }[height], neck = HEIGHTS[height].neck;
+  words.innerHTML = `<p class="say">Starts ${start}.<small>At the neck: ${neck[0].toLowerCase() + neck.slice(1)}.</small></p>`;
+  buttons(['Next', () => show('look')]);
+}
+
+let sliderAt = 50, sliderView = 'left';
+function drawLook() {
+  const done = screen === 'done', views = ['left', 'right', 'back', 'front'], H = HEIGHTS[height].name;
+  topBar(done ? 'All done' : H + ' taper');
+  tiles.setAttribute('aria-label', 'Side');
+  tiles.innerHTML = tileRow(views, v => photo(v, picture(v, 8, height), '', 'full'));
+  const put = v => {
+    sliderView = v;
+    stage.innerHTML = `<div id="slide">${photo(v, picture(v, 0, height), 'Before, ' + v, 'full')}<div class="after">${photo(v, picture(v, 8, height), 'After, ' + v, 'full')}</div><span class="where">Before</span><span class="where r">After</span><input type="range" id="split" min="0" max="100" value="${sliderAt}" aria-label="Before and after"><span class="knob"></span></div>`;
+    for (const t of tiles.children) t.setAttribute('aria-pressed', t.dataset.v === v);
+    const box = $('slide'), range = $('split'), set = p => { sliderAt = Math.min(100, Math.max(0, p)); box.style.setProperty('--at', sliderAt + '%'); range.value = sliderAt; };
+    set(sliderAt); range.oninput = () => set(+range.value);
+    const move = e => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    box.onpointerdown = e => { box.setPointerCapture(e.pointerId); move(e); }; box.onpointermove = e => { if (box.hasPointerCapture(e.pointerId)) move(e); };
+    fitAll();
+  };
+  for (const t of tiles.children) t.onclick = () => put(t.dataset.v);
+  put(sliderView);
+  words.innerHTML = done ? `<p class="say">Brush off, rinse, and compare.</p>` : `<p class="say">Drag to see before and after.</p>`;
+  buttons(['Poster', () => show('poster'), 1], done ? host ? ['Finish', host.close] : ['Start over', () => show('pick')] : ['Start', () => show('step-1')]);
+}
+
+function drawStep(n) {
+  const s = STEPS[n - 1], crop = s.close || s.crop; topBar();
+  const label = v => `${VIEWS[v]}. ${s.big}, ${s.say}`;
+  stage.innerHTML = pics(s.views, v => photo(v, picture(v, n - 1, height), label(v), crop, overlay(n, v, height)) + `<span class="where">${VIEWS[v]}</span>`);
+  tiles.innerHTML = tileRow(s.views, v => photo(v, picture(v, n - 1, height), '', crop, linesOnly(overlay(n, v, height))));
+  tiles.setAttribute('aria-label', 'Side'); pager();
+  words.innerHTML = s.mix
+    ? `<div class="mix">${s.mix.map(([g, t]) => `<b>${g}</b><span>between ${t}</span>`).join('')}</div><p class="say">${s.say}</p>`
+    : s.big[0] === '#' ? `${big(s.big)}<p class="say">${s.say}</p>`
+    : `<div class="head">${big(s.big)}${s.tip ? `<small>${s.tip}</small>` : ''}</div><p class="say">${s.say}</p>`;
+  words.className = s.mix ? 'mixed' : s.big[0] === '#' ? '' : 'tall';
+  buttons(['Next', () => show('check-' + n)]);
+}
+
+function drawCheck(n) {
+  const s = STEPS[n - 1], next = STEPS[n]; topBar();
+  stage.innerHTML = pics(s.views, v => photo(v, picture(v, n, height), `${VIEWS[v]}, after step ${n}: ${s.check}`, s.crop)) + '<span class="where">Should look like this</span>';
+  tiles.innerHTML = tileRow(s.views, v => photo(v, picture(v, n, height), '', s.crop));
+  tiles.setAttribute('aria-label', 'Side'); pager();
+  words.innerHTML = `<p class="ok">${s.check}</p>${s.note ? `<p class="sub">${s.note}</p>` : ''}`;
+  buttons([next ? 'Next: ' + next.big.toLowerCase() : 'Done', () => show(after(screen))]);
+}
+
+/* swipe between sides, or tap a small picture */
+function pager() {
+  const p = $('pager'), mark = i => [...tiles.children].forEach((t, j) => t.setAttribute('aria-pressed', i === j));
+  let jump = 0;
+  p.onscroll = () => { if (!jump) mark(Math.round(p.scrollLeft / p.clientWidth)); };
+  [...tiles.children].forEach((t, i) => t.onclick = () => { clearTimeout(jump); jump = setTimeout(() => jump = 0, 450); mark(i); p.scrollTo({ left: i * p.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+}
+addEventListener('keydown', e => {
+  if (list.open) return;
+  if (host && e.key === 'Escape') host.close();
+  if (e.target.matches('input')) return;
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+  const t = [...tiles.children], i = t.findIndex(x => x.getAttribute('aria-pressed') === 'true'), to = t[i + d]; if (to) { to.click(); e.preventDefault(); }
+});
+
+/* poster */
+let posterFile = null, saver = null;
+function drawPoster() {
+  const src = `poster-${height}.jpg`, H = HEIGHTS[height].name, get = () => window.vault ? vault.file(`poster-${height}`) : fetch(src).then(r => r.blob()); topBar('Poster');
+  stage.innerHTML = `<img ${window.vault ? '' : `src="${src}" `}alt="${H} taper: all eight steps on one poster" width="1800" height="3900">`; tiles.innerHTML = '';
+  const say = t => words.innerHTML = `<p class="say">${t}</p>`;
+  const ready = () => { say(`Every step for the ${H.toLowerCase()} taper.`); buttons(['Save to phone', save]); };
+  const hold = () => { say('Press and hold the poster to save it.'); buttons(['Back', () => show(before('poster'), true)]); };
+  const save = async () => {
+    try { const f = posterFile && posterFile.src === src ? posterFile.blob : await get(); await saver.save({ filename: `${height}-taper-poster.jpg`, data: f }); say(host ? 'Look in your Downloads.' : 'Saved.'); }
+    catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') return say('Wait a moment, then try again.'); hold(); }
+  };
+  posterFile = null; get().then(blob => { posterFile = { src, blob }; const i = stage.querySelector('img'); if (window.vault && i && screen === 'poster') i.src = URL.createObjectURL(blob); }).catch(() => {});
+  if (saver) ready(); else { hold(); saverReady.then(s => { if (s && screen === 'poster') ready(); }); }
+}
+/* on my own site a plain download saves it, in Claude its own save button does */
+const download = { save({ filename, data }) { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); } };
+const saverReady = (host ? Promise.resolve(download) : window.claude && claude.use ? claude.use('downloads').catch(() => null) : Promise.resolve(null)).then(s => saver = s);
+
+/* all steps */
+function openList() {
+  const now = +(screen.match(/\d/) || [0])[0];
+  list.innerHTML = STEPS.map((s, i) => `<button data-to="step-${i + 1}"${i + 1 === now ? ' aria-current="step"' : ''}><b>${esc(s.big)}</b>${esc(s.name)}</button>`).join('') +
+    `<hr><button data-to="pick">Change the taper</button><button data-to="look">Before and after</button><button data-to="poster">Poster</button><hr>${host ? '<button data-to="home">Back to Care Guides</button>' : ''}<button data-to="">Close</button>`;
+  for (const b of list.querySelectorAll('button')) b.onclick = () => { list.close(); if (b.dataset.to === 'home') host.close(); else if (b.dataset.to) show(b.dataset.to); };
+  list.onclick = e => { if (e.target === list) list.close(); };
+  list.showModal(); const c = list.querySelector('[aria-current]'); if (c) c.focus();
+}
+
+/* Keep the screen on during the cut. Where the page isn't allowed to ask, a silent film nobody sees does it, the way any video does. */
+let lamp = null, wants = false, nap = 0;
+function stayAwake() {
+  wants = true; clearTimeout(nap); nap = setTimeout(letSleep, 45 * 6e4);      // 45 minutes on one screen: you've walked away
+  if (lamp || document.hidden) return;
+  const mine = lamp = Promise.resolve().then(() => navigator.wakeLock.request('screen'))
+    .then(l => { l.addEventListener('release', () => { if (lamp === mine) lamp = null; }); return l; }, film)
+    .catch(() => { if (lamp === mine) lamp = null; return null; });
+}
+function letSleep() { wants = false; clearTimeout(nap); dark(); }
+function dark() { const l = lamp; lamp = null; if (l) l.then(x => x && x.release()); }
+async function film() {
+  const c = Object.assign(document.createElement('canvas'), { width: 2, height: 2 }), v = Object.assign(document.createElement('video'), { id: 'film', muted: true, playsInline: true });
+  c.getContext('2d').fillRect(0, 0, 2, 2); v.srcObject = c.captureStream(); document.body.append(v);
+  const release = () => { v.srcObject.getTracks().forEach(t => t.stop()); v.remove(); };
+  try { await v.play(); } catch (e) { release(); throw e; }
+  return { release };
+}
+document.addEventListener('visibilitychange', () => { if (!wants) return; dark(); if (!document.hidden) stayAwake(); });      // going away lets go of it
+
+/* fit photos to the space, and load the next screen's photos early */
+const light = () => document.querySelectorAll('.photo image:not([href])').forEach(i => vault.load(i.dataset.f).then(u => i.setAttribute('href', u), () => {}));      // locked photos
+const fitAll = () => { if (window.vault) light(); document.querySelectorAll('.photo').forEach(fit); }, sizes = new ResizeObserver(fitAll);
+sizes.observe(stage); sizes.observe(tiles);
+/* the font loads on the side, so a weak signal never holds up the page */
+document.fonts.addEventListener('loadingdone', fitAll);
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap' }));
+const loaded = new Map();
+function preload() {
+  const want = [], m = screen.match(/^(step|check)-(\d)/), n = m ? +m[2] : 0, add = (vs, s) => vs.forEach(v => want.push(picture(v, s, height)));
+  if (screen === 'pick') { add(['left', 'right', 'front', 'back'], 8); add(['left'], 0); }
+  if (screen === 'look') add(['left', 'right', 'back', 'front'], 0), add(['left', 'right', 'back', 'front'], 1);
+  if (n) { if (m[1] === 'step') add(STEPS[n - 1].views, n); if (STEPS[n]) { add(STEPS[n].views, n); add(STEPS[n].views, n + 1); } }
+  for (const f of want) if (window.vault) vault.load(f).catch(() => {}); else if (!loaded.has(f)) { const i = new Image(); i.onerror = () => loaded.delete(f); i.src = `img/${f}.webp`; loaded.set(f, i); }
+}
+/* a photo that fails to load on a weak signal gets another try */
+addEventListener('error', e => {
+  const t = e.target; if (!(t instanceof SVGImageElement)) return;
+  const n = +(t.dataset.tries || 0); if (n > 5) return; t.dataset.tries = n + 1;
+  setTimeout(() => { const h = t.getAttribute('href'); t.removeAttribute('href'); t.setAttribute('href', h); }, 500 * (n + 1));
+}, true);
+
+/* start: where the address says, or back at the step you were on */
+const at = store.get('at'), fresh = at && known(at.screen) && Date.now() - at.time < HOURS_TO_RESUME * 36e5, asked = host ? host.at : location.hash.slice(1);
+if (known(asked) && (!host || fresh || !/\d/.test(asked))) screen = asked;
+else if (fresh) { screen = at.screen; if (!host) history.replaceState(null, '', '#' + screen); }
+window.guide = { go(name) { if (known(name) && name !== screen) { list.close(); screen = name; draw(); } } };      // Care Guides calls this for the Back button
+if (host) addEventListener('click', () => { if (!window.vault || vault.open) host.full(); });      // any tap brings full screen back
+(async () => {
+  if (window.vault) await vault.wake();
+  draw(); if (!host) return;
+  const p = stage.querySelector('image'), f = p && p.dataset.f;      // Care Guides opens it once the first photo can be seen
+  try { if (f) await (window.vault ? vault.load(f) : Object.assign(new Image(), { src: `img/${f}.webp` }).decode()); } catch {}
+  host.ready(screen);
+})();
+}
+</script>
+</body>
+</html>
