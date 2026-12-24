@@ -3,9 +3,9 @@
 // Positions come from lines.js, in pixels on the original photos.
 
 const HEIGHTS = {
-  low:    { name: 'Low',    side: 'Temple corner',             neck: 'Just above the earlobe', keys: ['L4', 'L2', 'L1', 'L0'] },
-  medium: { name: 'Medium', side: 'Just below the top corner', neck: 'Halfway up the ear',     keys: ['M4', 'M2', 'M1', 'M0'] },
-  high:   { name: 'High',   side: 'Top corner',                neck: 'Top of the ear',         keys: ['H4', 'H2', 'H1', 'H0'] },
+  low:    { name: 'Low',    side: 'Temple corner',             neck: 'Just above the earlobe', keys: ['L4', 'L2', 'L1', 'L0', 'LN'] },
+  medium: { name: 'Medium', side: 'Just below the top corner', neck: 'Halfway up the ear',     keys: ['M4', 'M2', 'M1', 'M0', 'MN'] },
+  high:   { name: 'High',   side: 'Top corner',                neck: 'Top of the ear',         keys: ['H4', 'H2', 'H1', 'H0', 'HN'] },
 };
 
 const VIEWS = { left: 'Left', right: 'Right', back: 'Back', front: 'Front' };
@@ -13,31 +13,53 @@ const VIEWS = { left: 'Left', right: 'Right', back: 'Back', front: 'Front' };
 // Words that are only for me. On my public site they're locked, like the photos.
 const PRIVATE = {};
 
-const CLOSED = 'Lever closed';      // the badge at the top of every step with a guard
+// My guards: the 11 that come with the Andis Envy II, with the numbers and mm Andis molds into them. Wahl's numbers differ at the short end:
+// Wahl's #½ is 1.5 mm, which is Andis #0. Andis #½ is 2.4 mm.
+const GUARDS = { '#0': '1.5 mm', '#½': '2.4 mm', '#1': '3 mm', '#1½': '4.5 mm', '#2': '6 mm', '#3': '10 mm', '#4': '13 mm', '#5': '16 mm', '#6': '19 mm', '#7': '22 mm', '#8': '25 mm' };
+const SPARE = ['#6', '#8'];      // the ones this cut doesn't use
+const size = big => GUARDS[big] || (big === 'No guard' ? 'About 1 mm' : ''), named = big => size(big) ? `${big} · ${size(big).toLowerCase()}` : big;
+
+// The lever: closed is pushed up toward the blade. With no guard the blade leaves 0.3 mm closed and 1.8 mm open, so open is longer than #0.
+const CLOSED = 'Lever closed', HALF = 'Lever halfway', NONE = 'No lever';
 const STEPS = [
-  { big: '#7', name: 'Whole head', say: 'Pick it out, then push against the grain, all over.', lever: CLOSED, brief: 'Whole head. Pick it out, push against the grain.',
+  { big: '#7', name: 'Whole head', say: 'Pick it out. Start at the edges, push against the grain, all over.', lever: CLOSED, brief: 'Whole head. Pick it out, push against the grain.',
     check: 'One even length all over', views: ['left', 'right', 'back', 'front'], crop: 'full' },
-  { big: '#4', name: 'Sideburns and neck', say: 'Sideburns and neck only. Stop at the line and flick out.', lever: CLOSED, brief: 'Sideburns and neck. Stop at the line, flick out.',
+  { big: '#4', name: 'Sideburns and neck', say: 'Start at the bottom edge. Stop at the line. Flick out.', lever: CLOSED, brief: 'Start at the bottom edge. Stop at the line, flick out.',
     check: 'A clear step at the line', note: 'Do left, right and back before you change guards.', views: ['left', 'right', 'back'], crop: 'near' },
-  { big: '#2', name: 'Half a finger lower', say: 'Same spots. Stop half a finger lower.', lever: CLOSED, brief: 'Same spots. Stop half a finger lower.',
+  { big: '#2', name: 'Half a finger lower', say: 'Same start. Stop half a finger lower. Flick out.', lever: CLOSED, brief: 'Same start. Stop half a finger lower, flick out.',
     check: 'Two steps', note: 'Left, right and back.', views: ['left', 'right', 'back'], crop: 'near' },
-  { big: '#1', name: 'Half a finger lower', say: 'Same spots. Half a finger lower again.', lever: CLOSED, brief: 'Same spots. Half a finger lower again.',
+  { big: '#1', name: 'Half a finger lower', say: 'Same start. Half a finger lower again. Flick out.', lever: CLOSED, brief: 'Same start. Half a finger lower again, flick out.',
     check: 'Three steps', note: 'Left, right and back.', views: ['left', 'right', 'back'], crop: 'near' },
-  { big: 'No guard', name: 'Bottom edge', say: 'Lever open, half a finger lower. Close it for the very bottom.', brief: 'Lever open, half a finger lower. Close it for the very bottom. No lever? Use ½.', tip: 'No lever? Use the ½ guard.',
-    check: 'Skin at the very bottom', note: 'The lines still show. You blend them next.', views: ['left', 'right', 'back'], crop: 'near' },
-  { big: 'Blend', name: 'Take out the lines', say: 'Flick over any line that shows.', lever: CLOSED, mix: [['#5', '7 and 4'], ['#3', '4 and 2'], ['#1½', '2 and 1'], ['#½', '1 and none']],
-    check: 'Dark to skin, no lines', views: ['left', 'right', 'back'], crop: 'near' },
-  { big: 'Edger', name: 'Line up', say: 'Middle first, then corners. Stay on your natural hairline.', brief: 'Middle first, then corners. Stay on your hairline.',
+  { big: '#0', name: 'Half a finger lower', say: 'Same start. Half a finger lower again. Flick out.', tip: '#0 (1.5 mm) is a guard. Keep it on.', lever: CLOSED, brief: 'This is a guard. Half a finger lower again, flick out.',
+    check: 'Four steps', note: 'Left, right and back.', views: ['left', 'right', 'back'], crop: 'near' },
+  { big: 'No guard', name: 'Bare blade, bottom edge', say: 'Bottom edge only. Stop half a finger lower. Flick out.', tip: 'Bare blade.\nOne light pass.', lever: HALF, brief: 'Bare blade. One light pass. Half a finger lower, flick out.',
+    check: 'A faint shadow at the very bottom', note: "Leave the lever there. Closed, the bare blade cuts to 0.3 mm, which can cause ingrown hairs.", views: ['left', 'right', 'back'], crop: 'near' },
+  { big: 'Blend', name: 'Take out the lines', lever: CLOSED, mix: [['#5', 'top', '#7', '#4'], ['#3', 'second', '#4', '#2'], ['#1½', 'third', '#2', '#1'], ['#½', 'fourth', '#1', '#0']].map(([big, line, up, down]) => (
+      { big, line, name: `Blend the ${line} line`, say: `Start just under the ${line} line. Flick out just above it.`, tip: `Between ${up} (${size(up)}) and ${down} (${size(down)})`, brief: `Start just under the ${line} line. Flick out above it.` })),
+    check: 'Dark to faint shadow, no lines', views: ['left', 'right', 'back'], crop: 'near' },
+  { big: 'Edger', name: 'Line up', say: 'Middle first, then corners. Stay on your natural hairline.', tip: 'Light touch.', lever: NONE, brief: 'Middle first, then corners. Light touch, on your hairline.',
     check: 'Sharp in front, soft at the neck', note: 'Leave the neck faded, with no hard line.', views: ['front', 'left', 'right'], crop: 'edgeCrop' },
-  { big: 'Sponge', name: 'S-curl', say: 'Damp hair, a little curl cream, light circles one way. Top only.', brief: 'Damp hair, curl cream, light circles one way. Top only.',
+  { big: 'Sponge', name: 'S-curl', say: 'Damp hair, a little curl cream, light circles one way. Top only.', lever: NONE, brief: 'Damp hair, curl cream, light circles one way. Top only.',
     check: 'Finished', views: ['left', 'right', 'back', 'front'], crop: 'full', close: 'curlCrop' },
 ];
+const CUTS = 5, BLEND = 7, EDGE = 8, CURL = 9;      // five cutting lines (steps 2 to 6), then these
 
-// Which picture shows this side after this step. Steps 0 and 1 look the same for every height.
-// The neck is never lined up, so the back has no picture of its own for step 7.
+// Which picture shows this side after this step. Steps 0 and 1 look the same for every height. "6b" is step 6 with the top line already blended.
+// The neck is never lined up, so the back has no picture of its own for that step.
 function picture(view, step, height) {
-  if (view === 'back' && step === 7) step = 6;
-  return view + '-' + (step < 2 ? '' : height[0]) + step;
+  if (view === 'back' && step === EDGE) step = BLEND;
+  return view + '-' + (step === 0 || step === 1 ? '' : height[0]) + step;
+}
+const before = (n, sub) => sub ? n - 1 + 'abcd'[sub] : n - 1;      // the picture you see while you do it
+
+// Every guard at a glance, and where the lever goes. The bare blade is drawn as metal, so it can't pass for #0.
+function guardChart() {
+  const comb = mm => { const h = 7 + mm * 1.15; return `<svg viewBox="0 0 60 44" aria-hidden="true"><path d="${[0, 1, 2, 3, 4, 5].map(i => `M${8.5 + i * 8.6} 37V${(37 - h).toFixed(1)}`).join('')}" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><rect x="4" y="33" width="52" height="10" rx="3" fill="currentColor"/></svg>`; };
+  const blade = `<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M4 43V27${Array.from({ length: 9 }, (_, i) => `L${(4 + i * 5.78 + 1).toFixed(1)} 17L${(4 + i * 5.78 + 4).toFixed(1)} 17L${(4 + i * 5.78 + 5.78).toFixed(1)} 27`).join('')}V43Z" fill="#dfe5ea" stroke="#17120c" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+  const lever = a => `<svg viewBox="0 0 60 56" aria-hidden="true"><path d="M14 13L16 5H36L38 13Z" fill="#dfe5ea" stroke="#17120c" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 14H39L37 54H15Z" fill="currentColor"/><path d="M38 25L${a}" stroke="#17120c" stroke-width="10" stroke-linecap="round"/><path d="M38 25L${a}" stroke="var(--line)" stroke-width="5.6" stroke-linecap="round"/></svg>`;
+  return `<div class="chart"><div class="combs"><div class="g bare">${blade}<b>No guard</b><span>Bare blade</span></div>` +
+    Object.entries(GUARDS).map(([n, mm]) => `<div class="g${SPARE.includes(n) ? ' spare' : ''}">${comb(parseFloat(mm))}<b>${n}</b><span>${mm}</span></div>`).join('') +
+    `</div><div class="levers">${[['50 9', 'Closed', 'With every guard'], ['56 25', 'Halfway', 'No guard: about 1&nbsp;mm'], ['50 41', 'Open', '1.8 mm, not used']].map(([a, n, t]) => `<div class="v${n === 'Open' ? ' spare' : ''}">${lever(a)}<p><b>${n}</b><span>${t}</span></p></div>`).join('')}</div></div>`;
 }
 
 const points = d => { const n = d.match(/-?\d+(\.\d+)?/g).map(Number), p = []; for (let i = 0; i < n.length; i += 2) p.push([n[i], n[i + 1]]); return p; };
@@ -52,11 +74,11 @@ const xy = p => p.map(n => Math.round(n)).join(' ');
 const arrow = d => `<path class="a-edge" d="${d}"/><path class="a" d="${d}"/><path class="a-run" pathLength="1" d="${d}"/>`;
 const stopLine = d => `<path class="l-edge" d="${d}"/><path class="l" d="${d}"/>`;
 
-// Push up from a to the line at b, then curve away from the head just before touching it.
-function flick([a, b, side]) {
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = -uy * side, ny = ux * side, r = Math.min(104, L * .48), g = 20;
-  const s = [b[0] - ux * (r + g), b[1] - uy * (r + g)], c = [b[0] - ux * g, b[1] - uy * g], e = [c[0] + nx * r * .92, c[1] + ny * r * .92];
-  return arrow(`M${xy(a)}L${xy(s)}Q${xy(c)} ${xy(e)}`);
+// Push up from a to the line at b, then curve away from the head just before touching it. A blend starts just under its line and curves away just above it.
+function flick([a, b, side], over) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = -uy * side, ny = ux * side, up = t => [b[0] + ux * t, b[1] + uy * t];
+  const r = over ? 62 : Math.min(104, L * .48), top = over ? 44 : -20, s = up(top - r), c = up(top), e = [c[0] + nx * r * .92, c[1] + ny * r * .92], from = over ? up(-66) : a;
+  return { svg: arrow(`M${xy(from)}L${xy(s)}Q${xy(c)} ${xy(e)}`), tags: [{ x: from[0], y: from[1], at: 'under', text: 'Start' }, { x: e[0], y: e[1], at: nx > 0 ? 'right' : 'left', over, text: 'Flick' }] };
 }
 
 // A light circle for the sponge, always the same way round.
@@ -66,27 +88,28 @@ function circle([x, y, r]) {
 }
 
 // Everything drawn on one photo for one step: shapes for the svg, and small labels with their spot on the photo.
-function overlay(step, view, height) {
+function overlay(step, view, height, sub = 0) {
   const g = LINES[view], H = HEIGHTS[height], k = H.keys, tags = []; let svg = '';
+  const flicks = (key, over) => g.arrow[key].forEach((a, i) => { const f = flick(a, over); svg += f.svg; if (i === (view === 'back' ? 1 : 0)) tags.push(...f.tags); });      // one arrow on each photo has the words
   if (step === 1) svg = g.push.map(arrow).join('');
-  if (step >= 2 && step <= 5) {
+  if (step >= 2 && step < 2 + CUTS) {
     const key = k[step - 2];
     svg = `<path class="zone" d="${g.zone[height][step - 2]}"/>`;
     if (step > 2) svg += g.lines[k[step - 3]].map(d => `<path class="was" d="${d}"/>`).join('');
-    svg += g.lines[key].map(stopLine).join('') + g.arrow[key].map(flick).join('');
-    if (step === 2) g.lines[key].forEach((d, i) => tags.push({ line: d, name: 1, text: view === 'back' || i ? H.neck : H.side }));
+    svg += g.lines[key].map(stopLine).join(''); flicks(key);
+    g.lines[key].forEach((d, i) => step === 2 ? tags.push({ line: d, name: 1, text: i ? H.neck : 'Stop: ' + (t => t[0].toLowerCase() + t.slice(1))(view === 'back' ? H.neck : H.side) }) : tags.push({ line: d, group: i, big: 1, text: 'Stop' }));
   }
-  if (step === 6) [0, 1, 2, 3].forEach(i => g.lines[k[i]].forEach((d, j) => {
-    svg += `<path class="l-edge thin" d="${d}"/><path class="l thin" d="${d}"/>`; tags.push({ line: d, group: j, big: 1, text: STEPS[5].mix[i][0] });
-  }));
-  if (step === 7) {
+  if (step === BLEND) {
+    svg = k.slice(0, 4).map((key, i) => i > sub ? g.lines[key].map(d => `<path class="was" d="${d}"/>`).join('') : '').join('') + g.lines[k[sub]].map(stopLine).join(''); flicks(k[sub], true);
+  }
+  if (step === EDGE) {
     svg = stopLine(g.edge[height]);
     // The numbers sit in the hair beside the line, so the corners themselves stay in view.
     const s = g.segs, spot = view === 'front' ? [[s[2], .5, 1, 0, -62], [s[2], 0, 2, -58, -46], [s[2], 1, 2, 58, -46]] : [[s[1], 0, 2, view === 'left' ? -56 : 56, -46]];
-    spot.forEach(([d, t, n, dx, dy]) => { const p = along(d, t); tags.push({ x: p[0] + dx, y: p[1] + dy, big: 1, text: String(n) }); });
+    spot.forEach(([d, t, n, dx, dy]) => { const p = along(d, t); tags.push({ x: p[0] + dx, y: p[1] + dy, big: 1, text: ['', '1st', '2nd'][n] }); });
     if (view === 'right') tags.push({ x: 560, y: 752, side: 1, text: PRIVATE.thin });
   }
-  if (step === 8) svg = `<path class="zone soft" d="${g.curl[height]}"/>` + g.rings[height].map(circle).join('');
+  if (step === CURL) svg = `<path class="zone soft" d="${g.curl[height]}"/>` + g.rings[height].map(circle).join('');
   return { svg, tags };
 }
 
@@ -95,7 +118,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function photo(view, file, label, crop, draw, dir = 'img/') {
   const [x, y, w, h] = LINES[view].full, src = window.vault ? vault.now(file) : `${dir}${file}.webp`;      // a locked photo gets its address once it's open
   return `<svg class="photo" data-view="${view}" data-crop="${crop}" role="img" aria-label="${esc(label)}"><image data-f="${file}"${src ? ` href="${src}"` : ''} x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>${draw ? draw.svg : ''}</svg>` +
-    (draw ? draw.tags.map(t => `<span class="tag${t.big ? ' big' : ''}${t.side ? ' side' : ''}${t.name ? ' name' : ''}" ${t.line ? `data-line="${t.line}" data-group="${t.group || 0}"` : `data-x="${t.x}" data-y="${t.y}"`}>${esc(t.text)}</span>`).join('') : '');
+    (draw ? draw.tags.map(t => `<span class="tag${t.big ? ' big' : ''}${t.side ? ' side' : ''}${t.name ? ' name' : ''}${t.at ? ' how' : ''}" ${t.at ? `data-at="${t.at}" ` : ''}${t.over ? 'data-over ' : ''}${t.line ? `data-line="${t.line}" data-group="${t.group || 0}"` : `data-x="${t.x}" data-y="${t.y}"`}>${esc(t.text)}</span>`).join('') : '');
 }
 
 // Page pixels in one real pixel: 1, unless the page is laid out wider than the phone (see the top of index.html).
@@ -120,7 +143,10 @@ function label(svg, tags, W, H, u, at) {
   const drawn = [...svg.querySelectorAll('.l,.a')].map(el => { const L = el.getTotalLength(), p = []; for (let i = 0; i <= 40; i++) { const q = el.getPointAtLength(L * i / 40); p.push(at([q.x, q.y])); } return { d: el.getAttribute('d'), p }; });
   const taken = [...svg.parentNode.querySelectorAll('.where,figcaption')].map(e => [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight].map(n => n / u));
   for (const t of tags) if (!t.dataset.line) {
-    const tw = t.offsetWidth / u, th = t.offsetHeight / u, p = at([t.dataset.x, t.dataset.y]), r = [held(p[0] - (t.classList.contains('side') ? 0 : tw / 2), 6, W - tw - 6), held(p[1] - th / 2, 6, H - th - 6), tw, th];
+    const tw = t.offsetWidth / u, th = t.offsetHeight / u, p = at([t.dataset.x, t.dataset.y]), to = t.dataset.at;
+    const r = [held(p[0] - (t.classList.contains('side') ? 0 : to === 'right' ? -13 : to === 'left' ? tw + 13 : tw / 2), 6, W - tw - 6), held(p[1] - (to === 'under' ? -5 : th / 2), 6, H - th - 6), tw, th];
+    if (to === 'right' && p[0] + 13 + tw > W - 6 || to === 'left' && p[0] - 13 - tw < 6) r[1] += ('over' in t.dataset ? -1 : 1) * (th / 2 + 13);      // no room beside the arrowhead: go above or below it
+    if (to === 'under' && p[1] + 5 + th > H - 6) r[0] = held(p[0] - 13 - tw, 6, W - tw - 6);      // no room under the arrow: go beside it
     put(t, r); taken.push(r);
   }
   const free = tags.filter(t => t.dataset.line).map(t => {

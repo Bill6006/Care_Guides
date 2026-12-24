@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>My haircut guide</title>
-<meta name="claude:search" content="A phone guide for cutting your own hair, one step per screen. Pick a low, medium or high taper, drag a before and after slider, then follow eight steps: each shows a photo with the stop line and arrows, a huge guard number, one short sentence and a big Next button, then a picture to check against. Bold color, photo-led. Also a self-haircut walkthrough, taper fade cheat sheet or barber guide with a poster to save.">
+<meta name="claude:search" content="A phone guide for cutting your own hair, one step per screen. Pick a low, medium or high taper, drag a before and after slider, then follow nine steps made for the Andis Envy II and its own guards: each shows a photo with where to start, stop and flick out, a huge guard number with its millimeters, the lever position, one short sentence and a big Next button, then a picture to check against. Bold color, photo-led. Also a self-haircut walkthrough, taper fade cheat sheet or barber guide with a poster to save.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@ h1,p{margin:0}
 #where b{font-weight:700;font-size:1.5rem;line-height:1}
 #now{display:flex;align-items:center;justify-content:space-between;height:2.2rem;white-space:nowrap}
 #now em{padding:.35rem .8rem;border-radius:.6rem;background:var(--ink);color:var(--field);font-style:normal;font-weight:800;font-size:1.5rem;line-height:1}
-#prog{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem}
+#prog{display:grid;grid-template-columns:repeat(9,1fr);gap:.3rem}
 #prog i{height:.6rem;border-radius:.3rem;background:color-mix(in srgb,var(--ink) 22%,transparent)}
 #prog i.on{background:var(--ink)}
 #prog i.half{background:linear-gradient(90deg,var(--ink) 50%,color-mix(in srgb,var(--ink) 22%,transparent) 50%)}
@@ -56,7 +56,8 @@ figure{position:relative;flex:0 0 100%;height:100%;margin:0;overflow:hidden;scro
 .tag{position:absolute;left:0;top:0;padding:.5rem .9rem;border-radius:.7rem;background:var(--line);color:#17120c;font-weight:750;font-size:1.4rem;line-height:1.18;white-space:pre;pointer-events:none}
 .tag.big{padding:.3rem .7rem;font-size:1.6rem;font-weight:850}
 .where{position:absolute;left:1rem;top:1rem;padding:.5rem 1rem;border-radius:.7rem;background:#17120ccc;color:#fff;font-weight:700;font-size:1.5rem;line-height:1.15}
-.where.r{left:auto;right:1rem}
+.where.r{left:auto;right:1rem}.where.mm.low{left:1rem;right:auto;top:4.8rem}.where.mm{background:var(--line);color:#17120c;font-weight:850}
+.tag.how{padding:.3rem .7rem;background:#fff;font-size:1.3rem;font-weight:800;border-radius:.6rem}
 
 /* the small pictures: tap one to make it the big one */
 #tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.3rem;padding-top:.3rem;height:clamp(8.4rem,15.5vh,13.2rem)}
@@ -80,10 +81,20 @@ figure{position:relative;flex:0 0 100%;height:100%;margin:0;overflow:hidden;scro
 .head{display:flex;align-items:center;justify-content:space-between;gap:1.4rem}.head small{font-size:1.5rem;font-weight:600;line-height:1.2;max-width:8.6em}
 .say{font-size:clamp(1.8rem,4.9vw,2.1rem);font-weight:650;line-height:1.24;text-wrap:pretty}
 .say small,.sub{display:block;margin-top:.5rem;font-size:1.5rem;font-weight:500;line-height:1.3;color:var(--ink)}
-.mix{flex:none;display:grid;grid-template-columns:auto auto;gap:.2rem 1rem;align-items:baseline;font-size:1.6rem;font-weight:600}
-.mix b{font-size:3.1rem;font-weight:900;font-stretch:104%;line-height:1;letter-spacing:-.04em}
+.guard{flex:none;display:grid;gap:1.1rem;justify-items:start}.guard .big{font-size:clamp(7.2rem,21.5vw,10rem)}.guard i{font-style:normal;font-size:2.4rem;font-weight:850;font-stretch:104%;line-height:.8;letter-spacing:-.02em;white-space:nowrap}
+
+/* my guards */
+.chart{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:.3rem;color:var(--ink);background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.combs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.3rem}
+.g{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;padding:.7rem .3rem .8rem;background:var(--paper);text-align:center}
+.g svg{width:100%;height:100%;max-height:6rem}.g b{margin-top:.4rem;font-size:2.3rem;font-weight:900;line-height:1;letter-spacing:-.03em}.g span{margin-top:.2rem;font-size:1.5rem;font-weight:700;line-height:1.1}
+.g.bare{background:#17120c;color:#fff}.g.bare b{font-size:1.7rem;line-height:1.25}
+.spare :is(svg,b,span){opacity:.42}
+.levers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+.v{display:grid;grid-template-columns:3.8rem minmax(0,1fr);align-items:center;gap:.4rem;padding:.7rem .5rem .7rem .4rem;background:var(--paper)}.v svg{width:100%;color:var(--ink)}
+.v p{display:grid;gap:.2rem}.v b{font-size:1.6rem;font-weight:850;line-height:1}.v span{font-size:1.2rem;font-weight:650;line-height:1.15}
 #app[data-kind=check] #panel{background:var(--paper)}
-#app[data-kind=check] #words{display:block;align-self:stretch}#words.mixed{gap:2.2rem}
+#app[data-kind=check] #words{display:block;align-self:stretch}
 .ok{font-size:clamp(2.7rem,7.6vw,3.4rem);font-weight:850;font-stretch:108%;line-height:1.06;letter-spacing:-.025em;text-wrap:balance}
 #go{display:flex;min-height:7.2rem}
 .next{flex:1;min-height:7.2rem;padding:0 2rem;background:var(--ink);color:var(--field);font-size:2.5rem;font-weight:850;font-stretch:108%;letter-spacing:-.01em}
@@ -106,7 +117,7 @@ figure{position:relative;flex:0 0 100%;height:100%;margin:0;overflow:hidden;scro
 /* poster */
 #app[data-kind=poster] #stage{overflow-y:auto;background:var(--paper)}
 #app[data-kind=poster] img{display:block;width:100%;height:auto}
-#app[data-kind=poster] #tiles{display:none}
+#app:is([data-kind=poster],[data-kind=guards]) #tiles{display:none}
 
 /* the lock screen, only on my public site */
 #app[data-kind=locked]{display:block}#app[data-kind=locked] :is(#stage,#tiles,#go){display:none}
@@ -120,6 +131,7 @@ dialog{width:min(100%,52rem);max-width:none;max-height:min(88%,72rem);margin:aut
 dialog::backdrop{background:#17120c99}
 dialog button{display:flex;align-items:center;gap:1.4rem;width:100%;min-height:5.2rem;padding:.4rem 1.8rem;text-align:start;font-weight:600}
 dialog button b{flex:0 0 10.8rem;font-size:2.3rem;font-weight:900;letter-spacing:-.03em;line-height:1}
+dialog button strong{display:block;font-weight:850;line-height:1.1}
 dialog button[aria-current]{background:var(--field)}
 dialog hr{margin:.4rem 0;border:0;border-top:.1rem solid color-mix(in srgb,var(--ink) 18%,transparent)}
 
@@ -132,17 +144,17 @@ dialog hr{margin:.4rem 0;border:0;border-top:.1rem solid color-mix(in srgb,var(-
   #words{flex-direction:column;align-items:flex-start;justify-content:center;gap:2.2rem;padding:2.4rem;overflow:auto}
   #app[data-kind=check] #words{display:flex;align-self:auto;gap:.8rem}
   .head{flex-wrap:wrap;gap:.6rem 1.4rem}.head small{max-width:none}
-  #bar h1{font-size:3.4rem}.big{font-size:13.2rem}.big.word{font-size:clamp(3.8rem,5.8vw,6.2rem)}.say{font-size:2.2rem}
+  #bar h1{font-size:3.4rem}.guard .big{font-size:11.6rem}.big.word{font-size:clamp(3.8rem,5.8vw,6.2rem)}.say{font-size:2.2rem}
 }
 :where(.flat){
   #bar{min-height:4.6rem;padding-block:0}#bar h1{font-size:2.5rem}
-  #words{min-height:0;gap:.8rem;padding:.6rem 1.6rem}.big{font-size:9.2rem}.say{font-size:1.8rem}.ok{font-size:2.6rem}.mix b{font-size:2.6rem}
+  #words{min-height:0;gap:.8rem;padding:.6rem 1.6rem}.guard{grid-auto-flow:column;align-items:end;gap:1rem}.guard .big{font-size:6.6rem}.big.word{font-size:3.6rem}.say{font-size:1.7rem}.ok{font-size:2.6rem}.g svg{max-height:5rem;align-self:end}.g{padding:.3rem}.g b{margin:0;font-size:1.8rem}.g span{margin:0;font-size:1.2rem}.g.bare b{font-size:1.4rem}.combs{grid-template-columns:repeat(6,minmax(0,1fr))}.v{padding-block:.2rem}.v svg{height:3.4rem}.v span{font-size:1.1rem}
   #go,.next,.also{min-height:5.6rem}.next{font-size:2.2rem}
   #app[data-kind=pick] .tile b{padding:.4rem .8rem;font-size:1.6rem}
 }
 :where(.tight){.tag.big{padding:.2rem .5rem;font-size:1.4rem}}
 :where(.slim){#now em{padding-inline:.5rem;font-size:1.3rem}#bar:has(em) #chip{display:none}}
-:where(.short){#words{min-height:9.2rem;padding-block:1rem}#go,.next,.also{min-height:6rem}.big{font-size:8rem}}
+:where(.short){#words{min-height:9.2rem;padding-block:1rem}#go,.next,.also{min-height:6rem}.guard .big{font-size:7rem}.guard{gap:.9rem}}
 @media(prefers-reduced-motion:reduce){.photo .a-run{display:none}}
 </style>
 <script>
@@ -179,16 +191,19 @@ if (host && host.theme) document.documentElement.dataset.theme = host.theme;
 
 <dialog id="list" aria-label="All steps"></dialog>
 
-<script src="lines.js"></script>
-<script src="vault.js"></script>
-<script src="guide.js"></script>
+<script src="lines.js?v=564b5aaa"></script>
+<script src="vault.js?v=564b5aaa"></script>
+<script src="guide.js?v=564b5aaa"></script>
 <script>
 {
 const $ = id => document.getElementById(id), app = $('app'), bar = $('bar'), stage = $('stage'), tiles = $('tiles'), words = $('words'), go = $('go'), list = $('list');
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('haircut.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('haircut.' + k, JSON.stringify(v)); } catch {} } };
 
-// Every screen in order. A step has two: do it, then check it.
-const ORDER = ['pick', 'look', ...STEPS.flatMap((_, i) => ['step-' + (i + 1), 'check-' + (i + 1)]), 'done'];
+// Every screen in order. A step has two: do it, then check it. The blend has one for each guard.
+const ORDER = ['pick', 'look', 'guards', ...STEPS.flatMap((s, i) => [...(s.mix || [0]).map((_, j) => 'step-' + (i + 1) + ['', 'b', 'c', 'd'][j]), 'check-' + (i + 1)]), 'done'];
+// 'step-7b' is step 7 with its second guard
+const parse = n => { const m = n.match(/^(step|check)-(\d)([bcd]?)$/); return m && { doing: m[1] === 'step', n: +m[2], sub: ' bcd'.indexOf(m[3] || ' ') }; };
+const part = (n, sub) => { const s = STEPS[n - 1]; return s.mix ? { ...s, ...s.mix[sub] } : s; };
 const known = n => ORDER.includes(n) || n === 'poster';
 const HOURS_TO_RESUME = 6;
 
@@ -205,7 +220,7 @@ function show(name, back) {
   const h = '#' + name;
   if (back) { trail = []; location.replace(h); } else location.hash = h;
 }
-const after = n => ORDER[ORDER.indexOf(n) + 1], before = n => n === 'poster' ? posterFrom : ORDER[ORDER.indexOf(n) - 1];
+const after = n => ORDER[ORDER.indexOf(n) + 1], previous = n => n === 'poster' ? posterFrom : ORDER[ORDER.indexOf(n) - 1];
 addEventListener('hashchange', () => {
   const n = location.hash.slice(1), to = known(n) ? n : 'pick';
   if (trail.at(-1) === to) trail.pop();
@@ -213,18 +228,18 @@ addEventListener('hashchange', () => {
 });
 
 /* pieces */
-const big = t => t[0] === '#' ? `<span class="big"><sup>#</sup>${esc(t.slice(1))}</span>` : `<span class="big word">${esc(t)}</span>`;
+const big = t => t[0] === '#' ? `<span class="guard"><span class="big"><sup>#</sup>${esc(t.slice(1))}</span><i>${size(t)}</i></span>` : `<span class="big word">${esc(t)}</span>`;
 const pics = (views, one) => `<div id="pager" tabindex="-1">${views.map(v => `<figure data-v="${v}">${one(v)}</figure>`).join('')}</div>`;
 const tileRow = (views, one) => views.map((v, i) => `<button class="tile" data-v="${v}" aria-pressed="${!i}" aria-label="Show ${VIEWS[v].toLowerCase()}">${one(v)}<b>${VIEWS[v]}</b></button>`).join('');
 const linesOnly = d => ({ svg: d.svg.replace(/<path class="(a|a-edge|a-run|was)"[^>]*>/g, ''), tags: [] });
 
 function topBar(title) {
-  const locked = app.dataset.kind === 'locked', first = locked || screen === 'pick', m = !locked && screen.match(/^(step|check)-(\d)/), n = m ? +m[2] : 0, lever = m && m[1] === 'step' ? STEPS[n - 1].lever : '';
+  const locked = app.dataset.kind === 'locked', first = locked || screen === 'pick', m = !locked && parse(screen), n = m ? m.n : 0, lever = m && m.doing ? STEPS[n - 1].lever : '';
   const back = first && !host ? '' : `<button id="back" aria-label="Back"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 5l-8 8 8 8"/></svg></button>`;
   bar.innerHTML = back + (m
-    ? `<button id="where" aria-label="Step ${n} of 8. ${lever ? lever + '. ' : ''}Show all steps."><span id="now"><b>Step ${n} of 8</b>${lever ? `<em>${lever}</em>` : ''}</span><span id="prog" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i + 1 < n || (i + 1 === n && m[1] === 'check') ? 'on' : i + 1 === n ? 'half' : ''}"></i>`).join('')}</span></button><span id="chip">${HEIGHTS[height].name}</span>`
+    ? `<button id="where" aria-label="Step ${n} of ${STEPS.length}. ${lever ? lever + '. ' : ''}Show all steps."><span id="now"><b>Step ${n} of ${STEPS.length}</b>${lever ? `<em>${lever}</em>` : ''}</span><span id="prog" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i + 1 < n || (i + 1 === n && !m.doing) ? 'on' : i + 1 === n ? 'half' : ''}"></i>`).join('')}</span></button><span id="chip">${HEIGHTS[height].name}</span>`
     : `<h1${back ? ' style="padding-left:.2rem"' : ''}>${title}</h1>`);
-  if ($('back')) $('back').onclick = () => first ? host.back() : show(before(screen), true);
+  if ($('back')) $('back').onclick = () => first ? host.back() : show(previous(screen), true);
   if ($('where')) $('where').onclick = openList;
 }
 function buttons(...b) {
@@ -235,9 +250,9 @@ function buttons(...b) {
 /* screens */
 function draw() {
   if (window.vault && !vault.open) return drawLocked();
-  const m = screen.match(/^(step|check)-(\d)/), kind = m ? (m[1] === 'step' ? 'do' : 'check') : screen;
+  const m = parse(screen), kind = m ? (m.doing ? 'do' : 'check') : screen;
   app.dataset.kind = kind; document.body.dataset.h = height; stage.scrollTop = 0; words.className = '';
-  ({ pick: drawPick, look: drawLook, done: drawLook, poster: drawPoster, do: () => drawStep(+m[2]), check: () => drawCheck(+m[2]) })[kind]();
+  ({ pick: drawPick, look: drawLook, done: drawLook, guards: drawGuards, poster: drawPoster, do: () => drawStep(m.n, m.sub), check: () => drawCheck(m.n) })[kind]();
   if (m) { store.set('at', { screen, time: Date.now() }); stayAwake(); } else { if (screen === 'done' || screen === 'pick') store.set('at', null); letSleep(); }
   fitAll(); preload();
   if (host) host.tone(...[document.body, go.lastElementChild].map(e => getComputedStyle(e).backgroundColor));
@@ -259,7 +274,7 @@ function drawLocked() {
 
 function drawPick() {
   topBar('Pick a taper');
-  const file = h => picture('left', 8, h), C = { low: '#7fe08d', medium: '#ffd42e', high: '#ff7d70' };
+  const file = h => picture('left', STEPS.length, h), C = { low: '#7fe08d', medium: '#ffd42e', high: '#ff7d70' };
   stage.innerHTML = `<figure>${photo('left', file(height), HEIGHTS[height].name + ' taper, finished, left side', 'full')}</figure>`;
   tiles.setAttribute('aria-label', 'Taper height');
   tiles.innerHTML = Object.keys(HEIGHTS).map(h => `<button class="tile" id="pick-${h}" data-h="${h}" style="--c:${C[h]}" aria-pressed="${h === height}">${photo('left', file(h), HEIGHTS[h].name + ' taper', 'near')}<b>${HEIGHTS[h].name}</b></button>`).join('');
@@ -274,10 +289,10 @@ function drawLook() {
   const done = screen === 'done', views = ['left', 'right', 'back', 'front'], H = HEIGHTS[height].name;
   topBar(done ? 'All done' : H + ' taper');
   tiles.setAttribute('aria-label', 'Side');
-  tiles.innerHTML = tileRow(views, v => photo(v, picture(v, 8, height), '', 'full'));
+  tiles.innerHTML = tileRow(views, v => photo(v, picture(v, STEPS.length, height), '', 'full'));
   const put = v => {
     sliderView = v;
-    stage.innerHTML = `<div id="slide">${photo(v, picture(v, 0, height), 'Before, ' + v, 'full')}<div class="after">${photo(v, picture(v, 8, height), 'After, ' + v, 'full')}</div><span class="where">Before</span><span class="where r">After</span><input type="range" id="split" min="0" max="100" value="${sliderAt}" aria-label="Before and after"><span class="knob"></span></div>`;
+    stage.innerHTML = `<div id="slide">${photo(v, picture(v, 0, height), 'Before, ' + v, 'full')}<div class="after">${photo(v, picture(v, STEPS.length, height), 'After, ' + v, 'full')}</div><span class="where">Before</span><span class="where r">After</span><input type="range" id="split" min="0" max="100" value="${sliderAt}" aria-label="Before and after"><span class="knob"></span></div>`;
     for (const t of tiles.children) t.setAttribute('aria-pressed', t.dataset.v === v);
     const box = $('slide'), range = $('split'), set = p => { sliderAt = Math.min(100, Math.max(0, p)); box.style.setProperty('--at', sliderAt + '%'); range.value = sliderAt; };
     set(sliderAt); range.oninput = () => set(+range.value);
@@ -288,21 +303,27 @@ function drawLook() {
   for (const t of tiles.children) t.onclick = () => put(t.dataset.v);
   put(sliderView);
   words.innerHTML = done ? `<p class="say">Brush off, rinse, and compare.</p>` : `<p class="say">Drag to see before and after.</p>`;
-  buttons(['Poster', () => show('poster'), 1], done ? host ? ['Finish', host.close] : ['Start over', () => show('pick')] : ['Start', () => show('step-1')]);
+  buttons(['Poster', () => show('poster'), 1], done ? host ? ['Finish', host.close] : ['Start over', () => show('pick')] : ['Next', () => show('guards')]);
 }
 
-function drawStep(n) {
-  const s = STEPS[n - 1], crop = s.close || s.crop; topBar();
-  const label = v => `${VIEWS[v]}. ${s.big}, ${s.say}`;
-  stage.innerHTML = pics(s.views, v => photo(v, picture(v, n - 1, height), label(v), crop, overlay(n, v, height)) + `<span class="where">${VIEWS[v]}</span>`);
-  tiles.innerHTML = tileRow(s.views, v => photo(v, picture(v, n - 1, height), '', crop, linesOnly(overlay(n, v, height))));
+function drawGuards() {
+  topBar('Andis guards');
+  stage.innerHTML = guardChart(); tiles.innerHTML = '';
+  words.innerHTML = `<p class="say">#0 (1.5 mm) is a guard. No guard is the bare blade.<small>Wahl numbers differ: a Wahl #½ is 1.5 mm. Yours is 2.4 mm.</small></p>`;
+  buttons(['Start', () => show('step-1')]);
+}
+
+function drawStep(n, sub) {
+  const s = part(n, sub), crop = s.close || s.crop, was = before(n, sub); topBar();
+  const label = v => `${VIEWS[v]}. ${named(s.big)}, ${s.lever.toLowerCase()}. ${s.say}`, mm = v => size(s.big) ? `<span class="where r mm${n === 1 || v === 'left' ? ' low' : ''}">${named(s.big)}</span>` : '';      // on the side with no lines
+  stage.innerHTML = pics(s.views, v => photo(v, picture(v, was, height), label(v), crop, overlay(n, v, height, sub)) + `<span class="where">${VIEWS[v]}</span>${mm(v)}`);
+  tiles.innerHTML = tileRow(s.views, v => photo(v, picture(v, was, height), '', crop, linesOnly(overlay(n, v, height, sub))));
   tiles.setAttribute('aria-label', 'Side'); pager();
-  words.innerHTML = s.mix
-    ? `<div class="mix">${s.mix.map(([g, t]) => `<b>${g}</b><span>between ${t}</span>`).join('')}</div><p class="say">${s.say}</p>`
-    : s.big[0] === '#' ? `${big(s.big)}<p class="say">${s.say}</p>`
-    : `<div class="head">${big(s.big)}${s.tip ? `<small>${s.tip}</small>` : ''}</div><p class="say">${s.say}</p>`;
-  words.className = s.mix ? 'mixed' : s.big[0] === '#' ? '' : 'tall';
-  buttons(['Next', () => show('check-' + n)]);
+  const tip = s.tip ? `<small>${esc(s.tip)}</small>` : '';
+  words.innerHTML = s.big[0] === '#' ? `${big(s.big)}<p class="say">${s.say}${tip}</p>` : `<div class="head">${big(s.big)}${tip}</div><p class="say">${s.say}</p>`;
+  words.className = s.big[0] === '#' ? '' : 'tall';
+  const to = after(screen), next = parse(to);
+  buttons([next.doing ? 'Next: ' + named(part(next.n, next.sub).big) : 'Next', () => show(to)]);
 }
 
 function drawCheck(n) {
@@ -311,7 +332,7 @@ function drawCheck(n) {
   tiles.innerHTML = tileRow(s.views, v => photo(v, picture(v, n, height), '', s.crop));
   tiles.setAttribute('aria-label', 'Side'); pager();
   words.innerHTML = `<p class="ok">${s.check}</p>${s.note ? `<p class="sub">${s.note}</p>` : ''}`;
-  buttons([next ? 'Next: ' + next.big.toLowerCase() : 'Done', () => show(after(screen))]);
+  buttons([next ? 'Next: ' + (next.mix ? 'blend' : named(next.big).toLowerCase()) : 'Done', () => show(after(screen))]);
 }
 
 /* swipe between sides, or tap a small picture */
@@ -333,10 +354,10 @@ addEventListener('keydown', e => {
 let posterFile = null, saver = null;
 function drawPoster() {
   const src = `poster-${height}.jpg`, H = HEIGHTS[height].name, get = () => window.vault ? vault.file(`poster-${height}`) : fetch(src).then(r => r.blob()); topBar('Poster');
-  stage.innerHTML = `<img ${window.vault ? '' : `src="${src}" `}alt="${H} taper: all eight steps on one poster" width="1800" height="3900">`; tiles.innerHTML = '';
+  stage.innerHTML = `<img ${window.vault ? '' : `src="${src}" `}alt="${H} taper: all nine steps on one poster" width="1800" height="5760">`; tiles.innerHTML = '';
   const say = t => words.innerHTML = `<p class="say">${t}</p>`;
   const ready = () => { say(`Every step for the ${H.toLowerCase()} taper.`); buttons(['Save to phone', save]); };
-  const hold = () => { say('Press and hold the poster to save it.'); buttons(['Back', () => show(before('poster'), true)]); };
+  const hold = () => { say('Press and hold the poster to save it.'); buttons(['Back', () => show(previous('poster'), true)]); };
   const save = async () => {
     try { const f = posterFile && posterFile.src === src ? posterFile.blob : await get(); await saver.save({ filename: `${height}-taper-poster.jpg`, data: f }); say(host ? 'Look in your Downloads.' : 'Saved.'); }
     catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') return say('Wait a moment, then try again.'); hold(); }
@@ -350,9 +371,9 @@ const saverReady = (host ? Promise.resolve(download) : window.claude && claude.u
 
 /* all steps */
 function openList() {
-  const now = +(screen.match(/\d/) || [0])[0];
-  list.innerHTML = STEPS.map((s, i) => `<button data-to="step-${i + 1}"${i + 1 === now ? ' aria-current="step"' : ''}><b>${esc(s.big)}</b>${esc(s.name)}</button>`).join('') +
-    `<hr><button data-to="pick">Change the taper</button><button data-to="look">Before and after</button><button data-to="poster">Poster</button><hr>${host ? '<button data-to="home">Back to Care Guides</button>' : ''}<button data-to="">Close</button>`;
+  const m = parse(screen) || {}, rows = ORDER.filter(n => (parse(n) || {}).doing);
+  list.innerHTML = rows.map(to => { const p = parse(to), s = part(p.n, p.sub), now = p.n === m.n && (!m.doing || p.sub === m.sub) && (m.doing || !p.sub); return `<button data-to="${to}"${now ? ' aria-current="step"' : ''}><b>${esc(s.big)}</b><span>${size(s.big) ? `<strong>${size(s.big)}</strong>` : ''}${esc(s.name)}</span></button>`; }).join('') +
+    `<hr><button data-to="pick">Change the taper</button><button data-to="look">Before and after</button><button data-to="guards">Your guards</button><button data-to="poster">Poster</button><hr>${host ? '<button data-to="home">Back to Care Guides</button>' : ''}<button data-to="">Close</button>`;
   for (const b of list.querySelectorAll('button')) b.onclick = () => { list.close(); if (b.dataset.to === 'home') host.close(); else if (b.dataset.to) show(b.dataset.to); };
   list.onclick = e => { if (e.target === list) list.close(); };
   list.showModal(); const c = list.querySelector('[aria-current]'); if (c) c.focus();
@@ -387,10 +408,10 @@ document.fonts.addEventListener('loadingdone', fitAll);
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap' }));
 const loaded = new Map();
 function preload() {
-  const want = [], m = screen.match(/^(step|check)-(\d)/), n = m ? +m[2] : 0, add = (vs, s) => vs.forEach(v => want.push(picture(v, s, height)));
-  if (screen === 'pick') { add(['left', 'right', 'front', 'back'], 8); add(['left'], 0); }
+  const want = [], add = (vs, s) => vs.forEach(v => want.push(picture(v, s, height)));
+  if (screen === 'pick') { add(['left', 'right', 'front', 'back'], STEPS.length); add(['left'], 0); }
   if (screen === 'look') add(['left', 'right', 'back', 'front'], 0), add(['left', 'right', 'back', 'front'], 1);
-  if (n) { if (m[1] === 'step') add(STEPS[n - 1].views, n); if (STEPS[n]) { add(STEPS[n].views, n); add(STEPS[n].views, n + 1); } }
+  for (let to = screen, i = 0; i < 3 && parse(to); i++, to = after(to)) { const p = parse(to); add(STEPS[p.n - 1].views, p.doing ? before(p.n, p.sub) : p.n); }
   for (const f of want) if (window.vault) vault.load(f).catch(() => {}); else if (!loaded.has(f)) { const i = new Image(); i.onerror = () => loaded.delete(f); i.src = `img/${f}.webp`; loaded.set(f, i); }
 }
 /* a photo that fails to load on a weak signal gets another try */
