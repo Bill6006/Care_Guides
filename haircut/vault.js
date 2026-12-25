@@ -1,7 +1,7 @@
 // The photos on my public site are locked: each one is a scrambled .bin file. The right four words make the key that opens them,
 // and this phone keeps that key, so the words are typed once. The few private words in guide.js are locked inside LOCK.check. tools/lock.mjs fills in LOCK and makes the .bin files.
 {
-  const LOCK = {"salt":"nrmrVagQjTSnSeB9zGXU5A==","rounds":2000000,"check":"/EP86LyJUPflPrR9CJGGpae5YlbxNBsl7uRMKzD7a1Nco9nkum6bpdtlhIkxPDHdOaDjKsKrgZz+NAR8drq8hpbJ1g==","v":"564b5aaa"};
+  const LOCK = {"salt":"nrmrVagQjTSnSeB9zGXU5A==","rounds":2000000,"check":"/EP86LyJUPflPrR9CJGGpae5YlbxNBsl7uRMKzD7a1Nco9nkum6bpdtlhIkxPDHdOaDjKsKrgZz+NAR8drq8hpbJ1g==","v":"c290be3e"};
   const KEEP = 'haircut.key', bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), pause = ms => new Promise(r => setTimeout(r, ms));
   const files = new Map(), urls = new Map(), ready = new Map(), held = [];
   let key = null;
